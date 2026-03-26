@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Diamond Edge</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #03060d;
+  --s1: #080e1a;
+  --s2: #0d1422;
+  --s3: #121a2c;
+  --border: #1a2540;
+  --accent: #1a4fa8;
+  --accent-lit: #2e6fd4;
+  --accent-bright: #4d8fe8;
+  --blue: #4d8fe8;
+  --red: #c94040;
+  --gold: #b8a060;
+  --silver: #c8cdd8;
+  --silver-dim: #8a909e;
+  --text: #dde1ea;
+  --muted: #4a5270;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+  --display: 'Bebas Neue', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); }
+
+.shell {
+  display: grid;
+  grid-template-rows: 44px 1fr;
+  grid-template-columns: 300px 1fr;
+  height: 100vh;
+}
+.topbar {
+  grid-column: 1/-1;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; border-bottom: 1px solid var(--border); background: var(--s1);
+}
+.logo { font-family: var(--display); font-size: 22px; letter-spacing: 2px; color: var(--silver); }
+.logo span { color: var(--accent-bright); }
+.topbar-right { display: flex; align-items: center; gap: 14px; }
+.pnl-wrap { display: flex; align-items: center; gap: 6px; }
+.pnl-lbl { font-family: var(--mono); font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+.pnl-val { font-family: var(--mono); font-size: 14px; font-weight: 600; }
+.pnl-val.pos { color: var(--accent-bright); } .pnl-val.neg { color: var(--red); } .pnl-val.neu { color: var(--text); }
+.vbtns { display: flex; gap: 2px; }
+.vbtn {
+  font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
+  padding: 4px 10px; border: 1px solid var(--border); background: transparent; color: var(--muted);
+  border-radius: 3px; cursor: pointer; transition: all .12s;
+}
+.vbtn.on { background: var(--accent-lit); color: #fff; border-color: var(--accent-lit); font-weight: 600; }
+.vbtn:hover:not(.on) { color: var(--text); }
+
+/* LEFT */
+.left {
+  border-right: 1px solid var(--border); background: var(--s1);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.scout-inputs { padding: 10px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+.flbl { font-family: var(--mono); font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+input, select {
+  width: 100%; background: var(--s2); border: 1px solid var(--border); color: var(--text);
+  font-family: var(--mono); font-size: 12px; padding: 7px 9px; border-radius: 3px; outline: none; transition: border-color .12s;
+}
+input:focus, select:focus { border-color: var(--accent-bright); }
+input::placeholder { color: var(--muted); }
+select option { background: var(--s2); }
+.btn-scout {
+  width: 100%; padding: 8px; background: var(--accent-lit); color: #fff; border: none;
+  font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; border-radius: 3px; cursor: pointer; transition: background .12s;
+}
+.btn-scout:hover { background: var(--accent-bright); }
+.btn-scout:disabled { opacity: .5; cursor: not-allowed; }
+.flagged-section { flex: 1; overflow-y: auto; padding: 8px 10px; }
+.sec-title { font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+.flag-item { padding: 7px 0; border-bottom: 1px solid rgba(30,38,48,.7); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.flag-names { font-family: var(--mono); font-size: 11px; line-height: 1.5; }
+.flag-names .vs { color: var(--muted); }
+.flag-badges { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 3px; }
+.badge { font-family: var(--mono); font-size: 9px; padding: 1px 5px; border-radius: 2px; font-weight: 600; }
+.b-ba { background: rgba(46,111,212,.15); color: var(--accent-bright); }
+.b-rbi { background: rgba(241,181,53,.12); color: var(--gold); }
+.b-run { background: rgba(53,200,241,.12); color: var(--blue); }
+.b-risk { background: rgba(241,69,69,.12); color: var(--red); }
+.b-edge { background: rgba(46,111,212,.15); color: var(--accent-bright); }
+.flag-stats { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+.fstat { text-align: center; }
+.fstat .fv { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+.fstat .fl { font-family: var(--mono); font-size: 8px; color: var(--muted); }
+.btn-x { background: transparent; border: 1px solid rgba(241,69,69,.3); color: var(--red); font-size: 10px; padding: 2px 6px; border-radius: 2px; cursor: pointer; font-family: var(--mono); }
+.btn-x:hover { background: var(--red); color: white; }
+.empty { font-family: var(--mono); font-size: 11px; color: var(--muted); text-align: center; padding: 20px 8px; line-height: 1.7; }
+
+/* RIGHT */
+.right { overflow: hidden; display: flex; flex-direction: column; }
+.view { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+.view.on { display: flex; }
+
+/* SCOUT RESULT */
+.result-wrap { flex: 1; overflow-y: auto; padding: 10px 12px; }
+.loading { font-family: var(--mono); font-size: 12px; color: var(--muted); padding: 30px; text-align: center; }
+.spinner { display: inline-block; width: 13px; height: 13px; border: 2px solid var(--border); border-top-color: var(--accent-bright); border-radius: 50%; animation: spin .6s linear infinite; vertical-align: middle; margin-right: 5px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.result-header { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+.result-header .rname { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+.result-header .rsep { color: var(--border); margin: 0 3px; }
+.slbl { font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 4px; }
+.srow { display: grid; gap: 4px; margin-bottom: 7px; }
+.srow.c6 { grid-template-columns: repeat(6,1fr); }
+.srow.c5 { grid-template-columns: repeat(5,1fr); }
+.srow.c4 { grid-template-columns: repeat(4,1fr); }
+.srow.c3 { grid-template-columns: repeat(3,1fr); }
+.sbox { background: var(--s1); border: 1px solid var(--border); border-radius: 4px; padding: 6px 4px; text-align: center; }
+.sbox.hi { border-color: var(--accent-bright); background: rgba(26,79,168,.12); }
+.sbox.warn { border-color: var(--gold); background: rgba(241,181,53,.06); }
+.sbox.bad { border-color: var(--red); background: rgba(201,64,64,.06); }
+.sv { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--text); }
+.sv.g { color: var(--accent-bright); } .sv.r { color: var(--red); } .sv.o { color: var(--gold); } .sv.b { color: var(--blue); }
+.sl { font-family: var(--mono); font-size: 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-top: 2px; }
+.platoon-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px; }
+.pside { background: var(--s1); border: 1px solid var(--border); border-radius: 4px; padding: 7px 9px; }
+.pside.active { border-color: rgba(46,111,212,.35); background: rgba(26,79,168,.08); }
+.pside.active.bad { border-color: rgba(241,69,69,.3); background: rgba(241,69,69,.04); }
+.pside-lbl { font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 5px; }
+.pside-stats { display: flex; gap: 14px; }
+.pstat .pv { font-family: var(--mono); font-size: 15px; font-weight: 600; }
+.pstat .pl { font-family: var(--mono); font-size: 8px; color: var(--muted); margin-top: 1px; }
+.platoon-note { font-size: 11px; color: rgba(221,224,232,.7); line-height: 1.5; margin-bottom: 7px; }
+.verdict { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 4px; margin-bottom: 7px; font-family: var(--mono); }
+.verdict.strong { background: rgba(26,79,168,.12); border: 1px solid rgba(46,111,212,.3); }
+.verdict.slight { background: rgba(241,181,53,.08); border: 1px solid rgba(241,181,53,.25); }
+.verdict.neutral { background: rgba(255,255,255,.03); border: 1px solid var(--border); }
+.verdict.avoid { background: rgba(241,69,69,.08); border: 1px solid rgba(241,69,69,.25); }
+.verdict .vi { font-size: 14px; }
+.verdict .vn { font-size: 11px; font-weight: 700; letter-spacing: 1px; }
+.vn.strong { color: var(--accent-bright); } .vn.slight { color: var(--gold); } .vn.avoid { color: var(--red); } .vn.neutral { color: var(--muted); }
+.prop-notes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
+.pnote { border-radius: 4px; padding: 7px 8px; }
+.pnote.hr { background: rgba(26,79,168,.08); border: 1px solid rgba(77,143,232,.2); }
+.pnote.rbi { background: rgba(184,160,96,.07); border: 1px solid rgba(184,160,96,.2); }
+.pnote.run { background: rgba(53,200,241,.05); border: 1px solid rgba(53,200,241,.15); }
+.pnote-head { font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
+.pnote.hr .pnote-head { color: var(--accent-bright); } .pnote.rbi .pnote-head { color: var(--gold); } .pnote.run .pnote-head { color: var(--blue); }
+.pnote-score { font-family: var(--mono); font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+.pnote-txt { font-size: 10px; line-height: 1.5; color: rgba(221,224,232,.7); }
+
+/* BETS */
+.bets-view { padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; overflow: hidden; height: 100%; }
+.bets-top { display: flex; gap: 6px; align-items: center; flex-shrink: 0; flex-wrap: wrap; }
+.mini-stat { background: var(--s1); border: 1px solid var(--border); border-radius: 4px; padding: 6px 12px; text-align: center; }
+.mini-stat .mv { font-family: var(--mono); font-size: 15px; font-weight: 600; }
+.mini-stat .ml { font-family: var(--mono); font-size: 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 1px; }
+.table-wrap { flex: 1; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 1; }
+td { font-family: var(--mono); font-size: 11px; padding: 6px 8px; border-bottom: 1px solid rgba(30,38,48,.5); vertical-align: middle; }
+tr:hover td { background: rgba(255,255,255,.015); }
+.res-sel { width: 80px; padding: 3px 5px; font-size: 10px; }
+
+/* LOG */
+.log-view { padding: 10px 12px; overflow-y: auto; height: 100%; }
+.log-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-bottom: 8px; }
+.log-grid .full { grid-column: 1/-1; }
+.log-btns { display: flex; gap: 6px; }
+.btn-save { padding: 8px 20px; background: var(--accent-lit); color: #fff; border: none; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; border-radius: 3px; cursor: pointer; }
+.btn-clr { padding: 8px 14px; background: transparent; color: var(--muted); border: 1px solid var(--border); font-family: var(--mono); font-size: 11px; border-radius: 3px; cursor: pointer; }
+.bet-mode-toggle { display: flex; gap: 2px; margin-bottom: 10px; background: var(--s2); padding: 3px; border-radius: 4px; border: 1px solid var(--border); width: fit-content; }
+.mode-btn { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; padding: 5px 14px; border: none; background: transparent; color: var(--muted); border-radius: 3px; cursor: pointer; transition: all .12s; }
+.mode-btn.on { background: var(--accent-lit); color: #fff; font-weight: 700; }
+.parlay-legs { display: flex; flex-direction: column; gap: 5px; margin-bottom: 7px; }
+.leg-row { background: var(--s2); border: 1px solid var(--border); border-radius: 4px; padding: 8px; }
+.leg-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.leg-num { font-family: var(--mono); font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+.leg-fields { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.btn-rm-leg { background: transparent; border: 1px solid rgba(241,69,69,.3); color: var(--red); font-family: var(--mono); font-size: 10px; padding: 2px 8px; border-radius: 3px; cursor: pointer; }
+.btn-rm-leg:hover { background: var(--red); color: white; }
+.btn-add-leg { width: 100%; padding: 7px; background: transparent; border: 1px dashed var(--border); color: var(--muted); font-family: var(--mono); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; border-radius: 3px; cursor: pointer; margin-bottom: 8px; transition: all .12s; }
+.btn-add-leg:hover { border-color: var(--accent-bright); color: var(--accent-bright); }
+.parlay-summary { background: var(--s2); border: 1px solid rgba(77,143,232,.25); border-radius: 4px; padding: 9px 12px; margin-bottom: 8px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.ps-item .psl { font-family: var(--mono); font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
+.ps-item .psv { font-family: var(--mono); font-size: 15px; font-weight: 600; color: var(--silver); }
+
+/* PARKS */
+.parks-view { padding: 10px 12px; overflow-y: auto; height: 100%; }
+.park-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(175px,1fr)); gap: 5px; }
+.park-card { background: var(--s1); border: 1px solid var(--border); border-radius: 4px; padding: 8px 10px; }
+.park-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.park-name { font-size: 11px; font-weight: 500; }
+.park-team { font-family: var(--mono); font-size: 9px; color: var(--muted); }
+.park-num { font-family: var(--mono); font-size: 15px; font-weight: 700; }
+.park-bar-bg { height: 2px; background: var(--border); border-radius: 1px; }
+.park-bar-fill { height: 2px; border-radius: 1px; }
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--s3); border-radius: 2px; }
+
+@media (max-width: 680px) {
+  .shell { grid-template-columns: 1fr; grid-template-rows: 44px 240px 1fr; }
+  .left { border-right: none; border-bottom: 1px solid var(--border); }
+  .prop-notes { grid-template-columns: 1fr; }
+  .srow.c6 { grid-template-columns: repeat(3,1fr); }
+  .log-grid { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="topbar">
+    <div class="logo">Diamond<span>Edge</span></div>
+    <div class="topbar-right">
+      <div class="pnl-wrap">
+        <div class="pnl-lbl">P&L</div>
+        <div class="pnl-val neu" id="total-pnl">+$0.00</div>
+      </div>
+      <div class="vbtns">
+        <button class="vbtn on" onclick="setView('scout',this)">Scout</button>
+        <button class="vbtn" onclick="setView('total',this)">O/U Total</button>
+        <button class="vbtn" onclick="setView('log',this)">+ Log</button>
+        <button class="vbtn" onclick="setView('bets',this)">Bets</button>
+        <button class="vbtn" onclick="setView('parks',this)">Parks</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEFT -->
+  <div class="left">
+    <!-- Scout inputs -->
+    <div class="scout-inputs" id="scout-inputs-panel">
+      <div><div class="flbl">Batter</div><input id="batter" placeholder="e.g. Aaron Judge"/></div>
+      <div><div class="flbl">Pitcher</div><input id="pitcher" placeholder="e.g. Corbin Burnes"/></div>
+      <div><div class="flbl">Park (optional)</div><input id="park" placeholder="e.g. Yankee Stadium"/></div>
+      <button class="btn-scout" id="scout-btn" onclick="doScout()">⚾ Scout Matchup</button>
+    </div>
+    <!-- O/U inputs -->
+    <div class="scout-inputs" id="total-inputs-panel" style="display:none;">
+      <div><div class="flbl">Home Team</div><input id="t-home" placeholder="e.g. Yankees"/></div>
+      <div><div class="flbl">Away Team</div><input id="t-away" placeholder="e.g. Red Sox"/></div>
+      <div><div class="flbl">Home Starter</div><input id="t-hp" placeholder="e.g. Gerrit Cole"/></div>
+      <div><div class="flbl">Away Starter</div><input id="t-ap" placeholder="e.g. Brayan Bello"/></div>
+      <div><div class="flbl">Park</div><input id="t-park" placeholder="e.g. Yankee Stadium"/></div>
+      <div><div class="flbl">Posted O/U (optional)</div><input id="t-line" placeholder="e.g. 8.5"/></div>
+      <button class="btn-scout" id="total-btn" onclick="doTotal()">📊 Analyze Total</button>
+    </div>
+    <div class="flagged-section">
+      <div class="sec-title">Flagged Matchups</div>
+      <div id="flag-list"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+
+    <!-- SCOUT -->
+    <div class="view on" id="view-scout">
+      <div class="result-wrap" id="result-wrap">
+        <div class="empty">Enter a batter &amp; pitcher on the left, then hit Scout Matchup.</div>
+      </div>
+    </div>
+
+    <!-- O/U TOTAL -->
+    <div class="view" id="view-total">
+      <div class="result-wrap" id="total-wrap">
+        <div class="empty">Enter both starters + park on the left, then hit Analyze Total.</div>
+      </div>
+    </div>
+
+    <!-- LOG -->
+    <div class="view" id="view-log">
+      <div class="log-view">
+        <div class="sec-title" style="margin-bottom:8px;">Log a Bet</div>
+
+        <!-- Mode toggle -->
+        <div class="bet-mode-toggle">
+          <button class="mode-btn on" id="mode-single" onclick="setBetMode('single')">Single</button>
+          <button class="mode-btn" id="mode-parlay" onclick="setBetMode('parlay')">Parlay</button>
+        </div>
+
+        <!-- SINGLE BET FORM -->
+        <div id="single-form">
+          <div class="log-grid">
+            <div><div class="flbl">Date</div><input type="date" id="l-date"/></div>
+            <div><div class="flbl">Batter</div><input type="text" id="l-batter" placeholder="Player"/></div>
+            <div><div class="flbl">Pitcher</div><input type="text" id="l-pitcher" placeholder="Pitcher"/></div>
+            <div><div class="flbl">Park</div><input type="text" id="l-park" placeholder="Stadium"/></div>
+            <div><div class="flbl">Park HR Factor</div><input type="number" id="l-factor" placeholder="e.g. 119"/></div>
+            <div><div class="flbl">Career BA vs P</div><input type="text" id="l-ba" placeholder=".342"/></div>
+            <div>
+              <div class="flbl">Bet Type</div>
+              <select id="l-type">
+                <option value="">Select</option>
+                <option>HR Prop</option><option>RBI Prop</option><option>Runs Scored Prop</option>
+                <option>Total Bases</option><option>Team Total Over</option><option>Team Total Under</option>
+                <option>Game Total Over</option><option>Game Total Under</option>
+                <option>First 5 Over</option><option>First 5 Under</option>
+                <option>Player Hits</option><option>Other</option>
+              </select>
+            </div>
+            <div><div class="flbl">Odds (American)</div><input type="text" id="l-odds" placeholder="-115 or +250"/></div>
+            <div><div class="flbl">Stake ($)</div><input type="number" id="l-stake" placeholder="50"/></div>
+            <div>
+              <div class="flbl">Result</div>
+              <select id="l-result"><option>Pending</option><option>Win</option><option>Loss</option></select>
+            </div>
+            <div class="full"><div class="flbl">Notes</div><input type="text" id="l-notes" placeholder="Rationale, context..."/></div>
+          </div>
+        </div>
+
+        <!-- PARLAY FORM -->
+        <div id="parlay-form" style="display:none;">
+          <div class="log-grid" style="margin-bottom:10px;">
+            <div><div class="flbl">Date</div><input type="date" id="p-date"/></div>
+            <div><div class="flbl">Stake ($)</div><input type="number" id="p-stake" placeholder="50" oninput="updateParlayCalc()"/></div>
+            <div>
+              <div class="flbl">Result</div>
+              <select id="p-result"><option>Pending</option><option>Win</option><option>Loss</option></select>
+            </div>
+            <div class="full"><div class="flbl">Parlay Name / Notes</div><input type="text" id="p-notes" placeholder="e.g. Judge HR + Soto RBI + Over 8.5"/></div>
+          </div>
+
+          <div class="sec-title" style="margin-bottom:6px;">Legs</div>
+          <div class="parlay-legs" id="parlay-legs"></div>
+          <button class="btn-add-leg" onclick="addLeg()">+ Add Leg</button>
+
+          <div class="parlay-summary" id="parlay-summary">
+            <div class="ps-item"><div class="psl">Legs</div><div class="psv" id="pc-legs">0</div></div>
+            <div class="ps-item"><div class="psl">Combined Odds</div><div class="psv" id="pc-odds">—</div></div>
+            <div class="ps-item"><div class="psl">To Win</div><div class="psv" id="pc-win">—</div></div>
+            <div class="ps-item"><div class="psl">Total Payout</div><div class="psv" id="pc-payout">—</div></div>
+          </div>
+        </div>
+
+        <div class="log-btns">
+          <button class="btn-save" id="save-btn" onclick="saveBet()">Save Bet</button>
+          <button class="btn-clr" onclick="clearLog()">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BETS -->
+    <div class="view" id="view-bets">
+      <div class="bets-view">
+        <div class="bets-top">
+          <div class="mini-stat"><div class="mv" id="s-total">0</div><div class="ml">Bets</div></div>
+          <div class="mini-stat"><div class="mv" id="s-wins" style="color:var(--accent-bright)">0</div><div class="ml">Wins</div></div>
+          <div class="mini-stat"><div class="mv" id="s-losses" style="color:var(--red)">0</div><div class="ml">Losses</div></div>
+          <div class="mini-stat"><div class="mv" id="s-rate">—</div><div class="ml">Win %</div></div>
+          <select id="f-type" onchange="renderBets()" style="font-size:10px;padding:5px 7px;flex:1;max-width:140px;">
+            <option value="">All Types</option>
+            <option>Parlay</option>
+            <option>HR Prop</option><option>RBI Prop</option><option>Runs Scored Prop</option>
+            <option>Total Bases</option><option>Team Total Over</option><option>Team Total Under</option>
+            <option>Game Total Over</option><option>Game Total Under</option>
+            <option>First 5 Over</option><option>First 5 Under</option>
+            <option>Player Hits</option><option>Other</option>
+          </select>
+          <select id="f-result" onchange="renderBets()" style="font-size:10px;padding:5px 7px;flex:1;max-width:110px;">
+            <option value="">All Results</option>
+            <option>Win</option><option>Loss</option><option>Pending</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Matchup / Legs</th><th>Type</th><th>Odds</th><th>Stake</th><th>P&L</th><th>Result</th><th></th></tr>
+            </thead>
+            <tbody id="bets-body">
+              <tr><td colspan="10"><div class="empty">No bets logged yet</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PARKS -->
+    <div class="view" id="view-parks">
+      <div class="parks-view">
+        <div class="sec-title" style="margin-bottom:8px;">Park HR Factors — Statcast 3yr Avg (2023–2025) · 100 = league avg</div>
+        <div class="park-grid" id="park-grid"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const PARKS=[
+  {name:"Dodger Stadium",team:"LAD",f:128},{name:"Great American Ball Park",team:"CIN",f:123},
+  {name:"Yankee Stadium",team:"NYY",f:119},{name:"Citizens Bank Park",team:"PHI",f:115},
+  {name:"Angel Stadium",team:"LAA",f:113},{name:"Minute Maid Park",team:"HOU",f:107},
+  {name:"Coors Field",team:"COL",f:106},{name:"Truist Park",team:"ATL",f:105},
+  {name:"Camden Yards",team:"BAL",f:105},{name:"American Family Field",team:"MIL",f:105},
+  {name:"Rogers Centre",team:"TOR",f:104},{name:"Citi Field",team:"NYM",f:104},
+  {name:"Globe Life Field",team:"TEX",f:104},{name:"Target Field",team:"MIN",f:102},
+  {name:"Petco Park",team:"SD",f:102},{name:"Wrigley Field",team:"CHC",f:101},
+  {name:"Fenway Park",team:"BOS",f:100},{name:"Busch Stadium",team:"STL",f:99},
+  {name:"Guaranteed Rate Field",team:"CWS",f:99},{name:"Comerica Park",team:"DET",f:98},
+  {name:"T-Mobile Park",team:"SEA",f:97},{name:"Kauffman Stadium",team:"KC",f:97},
+  {name:"Progressive Field",team:"CLE",f:96},{name:"Nationals Park",team:"WSH",f:96},
+  {name:"loanDepot Park",team:"MIA",f:95},{name:"Chase Field",team:"ARI",f:95},
+  {name:"Oracle Park",team:"SF",f:88},{name:"PNC Park",team:"PIT",f:86},
+];
+
+let bets=JSON.parse(localStorage.getItem('de_bets')||'[]');
+let flagged=JSON.parse(localStorage.getItem('de_flags')||'[]');
+let scoutCache=JSON.parse(localStorage.getItem('de_cache')||'{}');
+
+function cacheKey(batter,pitcher,park){
+  return `${batter.toLowerCase()}|${pitcher.toLowerCase()}|${(park||'').toLowerCase()}`;
+}
+
+function setView(v,btn){
+  document.querySelectorAll('.vbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('on'));
+  document.getElementById('view-'+v).classList.add('on');
+  // swap left panel inputs
+  document.getElementById('scout-inputs-panel').style.display = v==='total' ? 'none' : '';
+  document.getElementById('total-inputs-panel').style.display = v==='total' ? '' : 'none';
+  if(v==='bets')renderBets();
+  if(v==='parks')renderParks();
+}
+
+async function doTotal(forceRefresh=false){
+  const home=document.getElementById('t-home').value.trim();
+  const away=document.getElementById('t-away').value.trim();
+  const hp=document.getElementById('t-hp').value.trim();
+  const ap=document.getElementById('t-ap').value.trim();
+  const park=document.getElementById('t-park').value.trim();
+  const line=document.getElementById('t-line').value.trim();
+  if(!hp||!ap)return alert('Enter both starting pitchers.');
+
+  const btn=document.getElementById('total-btn');
+  const tw=document.getElementById('total-wrap');
+
+  // Switch to total view
+  document.querySelectorAll('.vbtn').forEach((b,i)=>b.classList.toggle('on',i===1));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.getElementById('view-total').classList.add('on');
+
+  const pf=getPF(park);
+  const key=`total|${hp.toLowerCase()}|${ap.toLowerCase()}|${park.toLowerCase()}`;
+
+  if(!forceRefresh && scoutCache[key]){
+    const cached=scoutCache[key];
+    renderTotalResult(cached.s, home, away, hp, ap, park, pf, line, tw, true, cached.ts);
+    return;
+  }
+
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Analyzing...';
+  tw.innerHTML='<div class="loading"><span class="spinner"></span>Analyzing game total...</div>';
+
+  const parkInfo = park ? `The game is at ${park} (HR park factor: ${pf||'unknown'}).` : '';
+  const lineInfo = line ? `The posted O/U line is ${line}.` : '';
+
+  const prompt=`You are a baseball betting analyst specializing in game totals (Over/Under). Analyze this game for a bettor.
+
+Home team: ${home||'unknown'}, Starter: ${hp}
+Away team: ${away||'unknown'}, Starter: ${ap}
+${parkInfo} ${lineInfo}
+
+Return ONLY valid JSON, no markdown, no comments:
+{
+  "home_pitcher_era": "like 3.12",
+  "home_pitcher_whip": "like 1.08",
+  "home_pitcher_hr9": "like 0.9",
+  "home_pitcher_k9": "like 9.2",
+  "home_pitcher_type": "like 'ground ball' or 'fly ball'",
+  "home_pitcher_hand": "L or R",
+  "home_pitcher_avg_innings": "like 6.1",
+  "away_pitcher_era": "like 3.45",
+  "away_pitcher_whip": "like 1.18",
+  "away_pitcher_hr9": "like 1.2",
+  "away_pitcher_k9": "like 8.4",
+  "away_pitcher_type": "like 'ground ball' or 'fly ball'",
+  "away_pitcher_hand": "L or R",
+  "away_pitcher_avg_innings": "like 5.2",
+  "combined_era": "sum of both ERAs like 6.57",
+  "park_factor_note": "1 sentence on how this park historically affects scoring and totals",
+  "home_bullpen_era": "like 3.8 or N/A",
+  "away_bullpen_era": "like 4.1 or N/A",
+  "home_team_runs_pg": "like 4.8 or N/A",
+  "away_team_runs_pg": "like 5.1 or N/A",
+  "suggested_total": "AI suggested fair total like 7.5 or 8.0",
+  "lean": "OVER" or "UNDER" or "NEUTRAL",
+  "lean_strength": 1 to 10 (10 = very strong lean),
+  "line_value": "OVER has value" or "UNDER has value" or "FAIR LINE" or "N/A if no line posted",
+  "key_factor": "the single biggest factor driving the lean, 1 sentence",
+  "over_case": "2 sentences making the case for the Over",
+  "under_case": "2 sentences making the case for the Under",
+  "first5_lean": "OVER" or "UNDER" or "NEUTRAL",
+  "first5_note": "1 sentence on first 5 innings lean based on starters",
+  "confidence": "HIGH" or "MEDIUM" or "LOW"
+}
+Use MLB stats through 2025. Be direct with your lean — bettors need actionable info.`;
+
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1400,messages:[{role:"user",content:prompt}]})
+    });
+    const data=await res.json();
+    const raw=data.content.map(b=>b.text||'').join('').trim();
+    let s;
+    try{s=JSON.parse(raw.replace(/```json|```/g,'').trim());}
+    catch{tw.innerHTML=`<div style="font-size:11px;padding:12px;color:var(--muted);font-family:var(--mono);">${raw}</div>`;btn.disabled=false;btn.innerHTML='📊 Analyze Total';return;}
+
+    scoutCache[key]={s,ts:Date.now()};
+    localStorage.setItem('de_cache',JSON.stringify(scoutCache));
+    renderTotalResult(s, home, away, hp, ap, park, pf, line, tw, false, Date.now());
+  }catch(e){
+    tw.innerHTML='<div class="empty">Error — check connection and try again.</div>';
+  }
+  btn.disabled=false; btn.innerHTML='📊 Analyze Total';
+}
+
+function renderTotalResult(s, home, away, hp, ap, park, pf, line, tw, fromCache, ts){
+  const leanColor = s.lean==='OVER' ? 'var(--red)' : s.lean==='UNDER' ? 'var(--accent-bright)' : 'var(--muted)';
+  const leanBg = s.lean==='OVER' ? 'rgba(201,64,64,.1)' : s.lean==='UNDER' ? 'rgba(26,79,168,.1)' : 'rgba(255,255,255,.03)';
+  const leanBorder = s.lean==='OVER' ? 'rgba(201,64,64,.3)' : s.lean==='UNDER' ? 'rgba(77,143,232,.3)' : 'var(--border)';
+  const f5Color = s.first5_lean==='OVER' ? 'var(--red)' : s.first5_lean==='UNDER' ? 'var(--accent-bright)' : 'var(--muted)';
+  const confColor = s.confidence==='HIGH' ? 'var(--accent-bright)' : s.confidence==='MEDIUM' ? 'var(--gold)' : 'var(--muted)';
+  const strColor = s.lean_strength>=7 ? 'var(--accent-bright)' : s.lean_strength<=4 ? 'var(--muted)' : 'var(--gold)';
+  const pfColor = pf ? (pf>=110 ? 'var(--red)' : pf<=95 ? 'var(--accent-bright)' : 'var(--gold)') : 'var(--muted)';
+
+  const cacheBar = fromCache ? (() => {
+    const ago=Math.round((Date.now()-ts)/60000);
+    const agoStr=ago<1?'just now':ago<60?`${ago}m ago`:`${Math.round(ago/60)}h ago`;
+    return `<div style="display:flex;align-items:center;justify-content:space-between;background:var(--s2);border:1px solid var(--border);border-radius:3px;padding:5px 10px;margin-bottom:8px;">
+      <span style="font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">⚡ Cached · ${agoStr}</span>
+      <button onclick="doTotal(true)" style="font-family:var(--mono);font-size:9px;color:var(--accent-bright);background:transparent;border:1px solid rgba(77,143,232,.3);padding:2px 8px;border-radius:2px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;">↺ Refresh</button>
+    </div>`;
+  })() : '';
+
+  tw.innerHTML=`
+${cacheBar}
+<div class="result-header">
+  <span class="rname">${away||'Away'}</span>
+  <span class="rsep">@</span>
+  <span class="rname">${home||'Home'}</span>
+  ${park?`<span style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:4px">· ${park}</span>`:''}
+  ${line?`<span style="font-family:var(--mono);font-size:11px;background:var(--s2);border:1px solid var(--border);padding:1px 8px;border-radius:3px;margin-left:6px;">O/U ${line}</span>`:''}
+</div>
+
+<!-- Main lean -->
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:5px;margin-bottom:8px;">
+  <div style="grid-column:1/3;background:${leanBg};border:1px solid ${leanBorder};border-radius:6px;padding:12px;text-align:center;">
+    <div style="font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:4px;">Total Lean</div>
+    <div style="font-family:var(--display);font-size:36px;letter-spacing:2px;color:${leanColor};line-height:1;">${s.lean}</div>
+    <div style="font-family:var(--mono);font-size:11px;color:${strColor};margin-top:4px;">${s.lean_strength}/10 strength</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:5px;">
+    <div class="sbox" style="flex:1;"><div class="sv" style="color:${confColor}">${s.confidence}</div><div class="sl">Confidence</div></div>
+    <div class="sbox" style="flex:1;"><div class="sv">${s.suggested_total}</div><div class="sl">Fair Total</div></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:5px;">
+    <div class="sbox" style="flex:1;"><div class="sv" style="color:${f5Color}">${s.first5_lean}</div><div class="sl">First 5</div></div>
+    <div class="sbox" style="flex:1;${pf?'':'opacity:.4'}"><div class="sv" style="color:${pfColor}">${pf||'—'}</div><div class="sl">Park Factor</div></div>
+  </div>
+</div>
+
+<!-- Key factor -->
+<div style="background:var(--s2);border:1px solid var(--border);border-radius:4px;padding:9px 11px;margin-bottom:8px;">
+  <div style="font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">🔑 Key Factor</div>
+  <div style="font-size:12px;line-height:1.6;">${s.key_factor}</div>
+</div>
+
+<!-- Pitchers side by side -->
+<div style="font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:4px;">Starting Pitchers</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px;">
+  <div style="background:var(--s1);border:1px solid var(--border);border-radius:4px;padding:9px;">
+    <div style="font-family:var(--mono);font-size:10px;font-weight:600;margin-bottom:7px;">${hp} <span style="color:var(--muted);font-size:9px;">(${s.home_pitcher_hand}HP · ${home||'Home'})</span></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">
+      <div class="sbox"><div class="sv" style="font-size:12px">${s.home_pitcher_era}</div><div class="sl">ERA</div></div>
+      <div class="sbox"><div class="sv" style="font-size:12px">${s.home_pitcher_whip}</div><div class="sl">WHIP</div></div>
+      <div class="sbox"><div class="sv" style="font-size:12px">${s.home_pitcher_hr9}</div><div class="sl">HR/9</div></div>
+      <div class="sbox"><div class="sv" style="font-size:12px">${s.home_pitcher_k9}</div><div class="sl">K/9</div></div>
+      <div class="sbox"><div class="sv" style="font-size:12px">${s.home_pitcher_avg_innings}</div><div class="sl">IP/G</div></div>
+      <div class="sbox"><div class="sv" style="font-size:11px;color:var(--silver-dim)">${s.home_pitcher_type}</div><div class="sl">Type</div></div>
+    </div>
+  </div>
+  <div style="background:var(--s1);border:1px solid var(--border);border-radius:4px;padding:9px;">
+    <div style="font-family:var(--mono);font-size:10px;font-weight:600;margin-bottom:7px;">${ap} <span style="color:var(--muted);font-size:9px;">(${s.away_pitcher_hand}HP · ${away||'Away'})</span></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">
+      <div class="sbox"><div class="sv" style="font-size:12px">${s.away_pitcher_era}</div><div class="sl">ERA</div></div>
+      <div class="sbox"><div class="sv" style="font-size:12px">${s.away_pitcher_whip}</div><div class="sl">WHIP</div></div>
+      <div class="sbox"><div class="sv" style="font-size:12px">${s.away_pitcher_hr9}</div><div class="sl">HR/9</div></div>
+      <div class="sbox"><div class="sv" style="font-size:12px">${s.away_pitcher_k9}</div><div class="sl">K/9</div></div>
+      <div class="sbox"><div class="sv" style="font-size:12px">${s.away_pitcher_avg_innings}</div><div class="sl">IP/G</div></div>
+      <div class="sbox"><div class="sv" style="font-size:11px;color:var(--silver-dim)">${s.away_pitcher_type}</div><div class="sl">Type</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Team & bullpen context -->
+<div style="font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:4px;">Team & Bullpen Context</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px;">
+  <div class="sbox"><div class="sv" style="font-size:12px">${s.home_team_runs_pg}</div><div class="sl">${home||'Home'} R/G</div></div>
+  <div class="sbox"><div class="sv" style="font-size:12px">${s.away_team_runs_pg}</div><div class="sl">${away||'Away'} R/G</div></div>
+  <div class="sbox"><div class="sv" style="font-size:12px">${s.home_bullpen_era}</div><div class="sl">${home||'Home'} Pen</div></div>
+  <div class="sbox"><div class="sv" style="font-size:12px">${s.away_bullpen_era}</div><div class="sl">${away||'Away'} Pen</div></div>
+</div>
+
+<!-- Over/Under cases -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px;">
+  <div style="background:rgba(201,64,64,.06);border:1px solid rgba(201,64,64,.2);border-radius:4px;padding:9px;">
+    <div style="font-family:var(--mono);font-size:9px;color:var(--red);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">📈 Case for OVER</div>
+    <div style="font-size:11px;line-height:1.6;color:rgba(221,225,234,.8)">${s.over_case}</div>
+  </div>
+  <div style="background:rgba(26,79,168,.06);border:1px solid rgba(77,143,232,.2);border-radius:4px;padding:9px;">
+    <div style="font-family:var(--mono);font-size:9px;color:var(--accent-bright);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">📉 Case for UNDER</div>
+    <div style="font-size:11px;line-height:1.6;color:rgba(221,225,234,.8)">${s.under_case}</div>
+  </div>
+</div>
+
+<!-- First 5 note -->
+<div style="background:var(--s2);border:1px solid var(--border);border-radius:4px;padding:9px 11px;">
+  <div style="font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">First 5 Innings · <span style="color:${f5Color}">${s.first5_lean}</span></div>
+  <div style="font-size:11px;line-height:1.6;">${s.first5_note}${s.park_factor_note?' '+s.park_factor_note:''}</div>
+</div>
+${line?`<div style="font-family:var(--mono);font-size:10px;color:${s.line_value==='FAIR LINE'?'var(--muted)':s.line_value.includes('OVER')?'var(--red)':'var(--accent-bright)'};margin-top:6px;text-align:center;">Line value: ${s.line_value}</div>`:''}`;
+}
+
+function getPF(p){
+  if(!p)return null;
+  const l=p.toLowerCase();
+  const x=PARKS.find(x=>x.name.toLowerCase().includes(l)||l.includes(x.team.toLowerCase())||l.includes(x.name.toLowerCase().split(' ')[0]));
+  return x?x.f:null;
+}
+
+async function doScout(forceRefresh=false){
+  const batter=document.getElementById('batter').value.trim();
+  const pitcher=document.getElementById('pitcher').value.trim();
+  const park=document.getElementById('park').value.trim();
+  if(!batter||!pitcher)return alert('Enter both batter and pitcher.');
+
+  const btn=document.getElementById('scout-btn');
+  const rw=document.getElementById('result-wrap');
+
+  // make sure scout view is visible
+  document.querySelectorAll('.vbtn').forEach((b,i)=>b.classList.toggle('on',i===0));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.getElementById('view-scout').classList.add('on');
+
+  const pf=getPF(park);
+  const key=cacheKey(batter,pitcher,park);
+
+  // Check cache first
+  if(!forceRefresh && scoutCache[key]){
+    const cached=scoutCache[key];
+    renderScoutResult(cached.s, batter, pitcher, park, pf, rw, true, cached.ts);
+    prefillLog(batter,pitcher,park,pf,cached.s);
+    return;
+  }
+
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Scouting...';
+  rw.innerHTML='<div class="loading"><span class="spinner"></span>Analyzing matchup...</div>';
+
+  const prompt=`Baseball analytics expert. Analyze for a bettor: ${batter} vs ${pitcher}.${park?' Game at '+park+'.':''} Return ONLY valid JSON no markdown:
+{"career_ba":"like .312","career_ab":0,"career_hr":0,"career_rbi":0,"career_obp":"N/A","career_slg":"N/A","season_runs_pg":"0.72","season_rbi_pg":"0.85","lineup_pos":"3rd","batter_hand":"R","pitcher_hand":"R","platoon_ba_vs_L":".298","platoon_ba_vs_R":".271","platoon_slg_vs_L":".480","platoon_slg_vs_R":".430","platoon_advantage":"FAVORS BATTER or FAVORS PITCHER or NEUTRAL","platoon_gap":".027 better vs L","platoon_flag":false,"platoon_note":"1 sentence","pitcher_era":"3.45","pitcher_whip":"1.18","pitcher_hr9":"1.2","pitcher_type":"fly ball pitcher","hot_flag":false,"rbi_flag":false,"runs_flag":false,"hr_edge":5,"rbi_edge":5,"runs_edge":5,"overall_edge":5,"verdict":"STRONG EDGE or SLIGHT EDGE or NEUTRAL or AVOID","hr_note":"1 sentence","rbi_note":"1 sentence","runs_note":"1 sentence","park_note":""}
+Rules: hot_flag true if BA>=.300 and AB>=5; rbi_flag true if rbi_pg>=0.70; runs_flag true if runs_pg>=0.65; platoon_flag true if BA drop >.030 or SLG drop >.060 vs this pitcher hand. Use MLB stats through 2025.`;
+
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1200,messages:[{role:"user",content:prompt}]})
+    });
+    const data=await res.json();
+    const raw=data.content.map(b=>b.text||'').join('').trim();
+    let s;
+    try{s=JSON.parse(raw.replace(/```json|```/g,'').trim());}
+    catch{rw.innerHTML=`<div style="font-size:11px;padding:12px;color:var(--muted);font-family:var(--mono);">${raw}</div>`;btn.disabled=false;btn.innerHTML='⚾ Scout Matchup';return;}
+
+    // Save to cache
+    scoutCache[key]={s, ts: Date.now()};
+    localStorage.setItem('de_cache', JSON.stringify(scoutCache));
+
+    // save flagged
+    if(s.hot_flag||s.rbi_flag||s.runs_flag||(s.platoon_flag&&s.platoon_advantage==='FAVORS BATTER')){
+      if(!flagged.find(f=>f.batter===batter&&f.pitcher===pitcher)){
+        flagged.unshift({batter,pitcher,ba:s.career_ba,ab:s.career_ab,hr:s.career_hr,rbi_pg:s.season_rbi_pg,runs_pg:s.season_runs_pg,hot_flag:s.hot_flag,rbi_flag:s.rbi_flag,runs_flag:s.runs_flag,platoon_flag:s.platoon_flag,platoon_adv:s.platoon_advantage,park:park||'—'});
+        localStorage.setItem('de_flags',JSON.stringify(flagged));
+        renderFlags();
+      }
+    }
+
+    prefillLog(batter,pitcher,park,pf,s);
+    renderScoutResult(s, batter, pitcher, park, pf, rw, false, Date.now());
+
+  }catch(e){
+    rw.innerHTML='<div class="empty">Error — check connection and try again.</div>';
+  }
+  btn.disabled=false;btn.innerHTML='⚾ Scout Matchup';
+}
+
+function prefillLog(batter,pitcher,park,pf,s){
+  document.getElementById('l-batter').value=batter;
+  document.getElementById('l-pitcher').value=pitcher;
+  document.getElementById('l-park').value=park||'';
+  document.getElementById('l-factor').value=pf||'';
+  document.getElementById('l-ba').value=s.career_ba;
+  document.getElementById('l-date').value=new Date().toISOString().split('T')[0];
+}
+
+function renderScoutResult(s, batter, pitcher, park, pf, rw, fromCache, ts){
+    const vc=s.verdict==='STRONG EDGE'?'strong':s.verdict==='SLIGHT EDGE'?'slight':s.verdict==='AVOID'?'avoid':'neutral';
+    const vi=s.verdict==='STRONG EDGE'?'🔥':s.verdict==='SLIGHT EDGE'?'📈':s.verdict==='AVOID'?'🚫':'➖';
+    const ec=e=>e>=7?'g':e<=4?'r':'o';
+    const baC=s.hot_flag?'g':parseFloat(s.career_ba)<.220?'r':'';
+    const baB=s.hot_flag?'hi':parseFloat(s.career_ba)<.220?'bad':'';
+    const pfBox=pf?`<div class="sbox ${pf>=110?'hi':pf<=95?'bad':''}"><div class="sv ${pf>=110?'g':pf<=95?'r':'o'}">${pf}</div><div class="sl">Park HR</div></div>`:'';
+    const isLhp=s.pitcher_hand==='L';
+    const platoonBad=s.platoon_advantage==='FAVORS PITCHER';
+    const fbadges=[
+      s.hot_flag?'<span class="badge b-ba">BA≥.300</span>':'',
+      s.rbi_flag?'<span class="badge b-rbi">RBI</span>':'',
+      s.runs_flag?'<span class="badge b-run">RUNS</span>':'',
+      s.platoon_flag&&platoonBad?'<span class="badge b-risk">⚠ PLATOON RISK</span>':'',
+      s.platoon_flag&&!platoonBad&&s.platoon_advantage!=='NEUTRAL'?'<span class="badge b-edge">✓ PLATOON EDGE</span>':'',
+    ].filter(Boolean).join(' ');
+
+    const cacheBar = fromCache ? (() => {
+      const ago = Math.round((Date.now()-ts)/60000);
+      const agoStr = ago < 1 ? 'just now' : ago < 60 ? `${ago}m ago` : `${Math.round(ago/60)}h ago`;
+      return `<div style="display:flex;align-items:center;justify-content:space-between;background:var(--s2);border:1px solid var(--border);border-radius:3px;padding:5px 10px;margin-bottom:8px;">
+        <span style="font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">⚡ Cached · ${agoStr}</span>
+        <button onclick="doScout(true)" style="font-family:var(--mono);font-size:9px;color:var(--accent-bright);background:transparent;border:1px solid rgba(77,143,232,.3);padding:2px 8px;border-radius:2px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;">↺ Refresh</button>
+      </div>`;
+    })() : '';
+
+    rw.innerHTML=`
+${cacheBar}
+<div class="result-header">
+  <span class="rname">${batter}</span><span class="rsep">✦</span><span class="rname">${pitcher}</span>
+  ${park?`<span class="rsep">@</span><span style="font-family:var(--mono);font-size:11px;color:var(--muted)">${park}</span>`:''}
+  ${fbadges?`<span style="display:flex;gap:3px;flex-wrap:wrap;margin-left:4px">${fbadges}</span>`:''}
+</div>
+
+<div class="slbl">Career vs Pitcher</div>
+<div class="srow c6">
+  <div class="sbox ${baB}"><div class="sv ${baC}">${s.career_ba}</div><div class="sl">BA</div></div>
+  <div class="sbox"><div class="sv">${s.career_ab}</div><div class="sl">AB</div></div>
+  <div class="sbox"><div class="sv">${s.career_hr}</div><div class="sl">HR</div></div>
+  <div class="sbox"><div class="sv">${s.career_rbi||'—'}</div><div class="sl">RBI</div></div>
+  <div class="sbox"><div class="sv">${s.career_obp}</div><div class="sl">OBP</div></div>
+  <div class="sbox"><div class="sv">${s.career_slg}</div><div class="sl">SLG</div></div>
+</div>
+
+<div class="slbl">Season · ${s.lineup_pos||'?'} hitter &nbsp;·&nbsp; ${s.pitcher_type}</div>
+<div class="srow c5">
+  <div class="sbox ${s.runs_flag?'hi':''}"><div class="sv ${s.runs_flag?'g':''}">${s.season_runs_pg}</div><div class="sl">R/G</div></div>
+  <div class="sbox ${s.rbi_flag?'warn':''}"><div class="sv ${s.rbi_flag?'o':''}">${s.season_rbi_pg}</div><div class="sl">RBI/G</div></div>
+  <div class="sbox"><div class="sv">${s.pitcher_era}</div><div class="sl">P ERA</div></div>
+  <div class="sbox"><div class="sv">${s.pitcher_whip}</div><div class="sl">WHIP</div></div>
+  ${pfBox||`<div class="sbox"><div class="sv">${s.pitcher_hr9}</div><div class="sl">HR/9</div></div>`}
+</div>
+
+<div class="slbl">Platoon — ${s.batter_hand==='S'?'Switch':s.batter_hand+'HH'} vs ${s.pitcher_hand}HP · ${s.platoon_gap}</div>
+<div class="platoon-row">
+  <div class="pside ${isLhp?(platoonBad?'active bad':'active'):''}">
+    <div class="pside-lbl">vs LHP ${isLhp?'← THIS GAME':''}</div>
+    <div class="pside-stats">
+      <div class="pstat"><div class="pv" style="color:${isLhp&&s.platoon_flag?(platoonBad?'var(--red)':'var(--accent-bright)'):'var(--text)'}">${s.platoon_ba_vs_L}</div><div class="pl">BA</div></div>
+      <div class="pstat"><div class="pv" style="color:var(--muted)">${s.platoon_slg_vs_L}</div><div class="pl">SLG</div></div>
+    </div>
+  </div>
+  <div class="pside ${!isLhp?(platoonBad?'active bad':'active'):''}">
+    <div class="pside-lbl">vs RHP ${!isLhp?'← THIS GAME':''}</div>
+    <div class="pside-stats">
+      <div class="pstat"><div class="pv" style="color:${!isLhp&&s.platoon_flag?(platoonBad?'var(--red)':'var(--accent-bright)'):'var(--text)'}">${s.platoon_ba_vs_R}</div><div class="pl">BA</div></div>
+      <div class="pstat"><div class="pv" style="color:var(--muted)">${s.platoon_slg_vs_R}</div><div class="pl">SLG</div></div>
+    </div>
+  </div>
+</div>
+<div class="platoon-note">${s.platoon_note}</div>
+
+<div class="verdict ${vc}"><span class="vi">${vi}</span><span class="vn ${vc}">${s.verdict}</span></div>
+
+<div class="prop-notes">
+  <div class="pnote hr"><div class="pnote-head">⚾ HR</div><div class="pnote-score" style="color:${ec(s.hr_edge)==='g'?'var(--accent-bright)':ec(s.hr_edge)==='r'?'var(--red)':'var(--gold)'}">${s.hr_edge}/10</div><div class="pnote-txt">${s.hr_note}</div></div>
+  <div class="pnote rbi"><div class="pnote-head">💥 RBI</div><div class="pnote-score" style="color:${ec(s.rbi_edge)==='g'?'var(--accent-bright)':ec(s.rbi_edge)==='r'?'var(--red)':'var(--gold)'}">${s.rbi_edge}/10</div><div class="pnote-txt">${s.rbi_note}</div></div>
+  <div class="pnote run"><div class="pnote-head">🏃 RUNS</div><div class="pnote-score" style="color:${ec(s.runs_edge)==='g'?'var(--accent-bright)':ec(s.runs_edge)==='r'?'var(--red)':'var(--gold)'}">${s.runs_edge}/10</div><div class="pnote-txt">${s.runs_note}${s.park_note?' '+s.park_note:''}</div></div>
+</div>`;
+}
+
+function renderFlags(){
+  const el=document.getElementById('flag-list');
+  if(!flagged.length){el.innerHTML='<div class="empty">Scout matchups — flags appear here automatically.</div>';return;}
+  el.innerHTML=flagged.map((f,i)=>{
+    const badges=[
+      f.hot_flag?'<span class="badge b-ba">BA≥.300</span>':'',
+      f.rbi_flag?'<span class="badge b-rbi">RBI</span>':'',
+      f.runs_flag?'<span class="badge b-run">RUNS</span>':'',
+      f.platoon_flag&&f.platoon_adv==='FAVORS PITCHER'?'<span class="badge b-risk">⚠ PLATOON</span>':'',
+      f.platoon_flag&&f.platoon_adv==='FAVORS BATTER'?'<span class="badge b-edge">✓ PLATOON</span>':'',
+    ].filter(Boolean).join('');
+    return `<div class="flag-item">
+      <div style="flex:1;min-width:0">
+        <div class="flag-names">${f.batter} <span class="vs">vs</span> ${f.pitcher}</div>
+        <div class="flag-badges">${badges}</div>
+      </div>
+      <div class="flag-stats">
+        <div class="fstat"><div class="fv" style="color:var(--accent-bright)">${f.ba}</div><div class="fl">BA</div></div>
+        ${f.rbi_pg&&f.rbi_pg!=='N/A'?`<div class="fstat"><div class="fv" style="color:var(--gold)">${f.rbi_pg}</div><div class="fl">RBI/G</div></div>`:''}
+        <button class="btn-x" onclick="rmFlag(${i})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function rmFlag(i){flagged.splice(i,1);localStorage.setItem('de_flags',JSON.stringify(flagged));renderFlags();}
+
+// ── BET MODE ──
+let betMode = 'single';
+let parlayLegs = [];
+
+function setBetMode(mode) {
+  betMode = mode;
+  document.getElementById('mode-single').classList.toggle('on', mode==='single');
+  document.getElementById('mode-parlay').classList.toggle('on', mode==='parlay');
+  document.getElementById('single-form').style.display = mode==='single' ? '' : 'none';
+  document.getElementById('parlay-form').style.display = mode==='parlay' ? '' : 'none';
+  if (mode==='parlay' && parlayLegs.length===0) { addLeg(); addLeg(); }
+}
+
+function addLeg() {
+  const id = Date.now() + Math.random();
+  parlayLegs.push({id, desc:'', type:'', odds:''});
+  renderLegs();
+}
+
+function removeLeg(id) {
+  parlayLegs = parlayLegs.filter(l => l.id !== id);
+  renderLegs();
+}
+
+function renderLegs() {
+  const container = document.getElementById('parlay-legs');
+  container.innerHTML = parlayLegs.map((leg, i) => `
+    <div class="leg-row">
+      <div class="leg-hdr">
+        <span class="leg-num">Leg ${i+1}</span>
+        <button class="btn-rm-leg" onclick="removeLeg(${leg.id})">✕</button>
+      </div>
+      <div class="leg-fields">
+        <div>
+          <div class="flbl">Description</div>
+          <input type="text" placeholder="e.g. Judge HR" value="${leg.desc}"
+            oninput="parlayLegs[${i}].desc=this.value"/>
+        </div>
+        <div>
+          <div class="flbl">Bet Type</div>
+          <select onchange="parlayLegs[${i}].type=this.value">
+            <option value="" ${!leg.type?'selected':''}>Select</option>
+            <option ${leg.type==='HR Prop'?'selected':''}>HR Prop</option>
+            <option ${leg.type==='RBI Prop'?'selected':''}>RBI Prop</option>
+            <option ${leg.type==='Runs Scored Prop'?'selected':''}>Runs Scored Prop</option>
+            <option ${leg.type==='Total Bases'?'selected':''}>Total Bases</option>
+            <option ${leg.type==='Team Total Over'?'selected':''}>Team Total Over</option>
+            <option ${leg.type==='Team Total Under'?'selected':''}>Team Total Under</option>
+            <option ${leg.type==='Game Total Over'?'selected':''}>Game Total Over</option>
+            <option ${leg.type==='Game Total Under'?'selected':''}>Game Total Under</option>
+            <option ${leg.type==='First 5 Over'?'selected':''}>First 5 Over</option>
+            <option ${leg.type==='First 5 Under'?'selected':''}>First 5 Under</option>
+            <option ${leg.type==='Player Hits'?'selected':''}>Player Hits</option>
+            <option ${leg.type==='Other'?'selected':''}>Other</option>
+          </select>
+        </div>
+        <div>
+          <div class="flbl">Odds (American)</div>
+          <input type="text" placeholder="-110 or +150" value="${leg.odds}"
+            oninput="parlayLegs[${i}].odds=this.value; updateParlayCalc()"/>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  updateParlayCalc();
+}
+
+// Convert American odds to decimal
+function toDecimal(american) {
+  const o = parseFloat(american);
+  if (isNaN(o)) return null;
+  return o > 0 ? (o/100)+1 : (100/Math.abs(o))+1;
+}
+
+// Convert decimal back to American
+function toAmerican(decimal) {
+  if (decimal >= 2) return '+' + Math.round((decimal-1)*100);
+  return Math.round(-100/(decimal-1)).toString();
+}
+
+function updateParlayCalc() {
+  const legs = parlayLegs.filter(l => l.odds !== '');
+  const stake = parseFloat(document.getElementById('p-stake').value) || 0;
+  document.getElementById('pc-legs').textContent = parlayLegs.length;
+  if (legs.length < 2) {
+    document.getElementById('pc-odds').textContent = '—';
+    document.getElementById('pc-win').textContent = '—';
+    document.getElementById('pc-payout').textContent = '—';
+    return;
+  }
+  const decimals = legs.map(l => toDecimal(l.odds)).filter(Boolean);
+  if (decimals.length < 2) { document.getElementById('pc-odds').textContent = '—'; return; }
+  const combined = decimals.reduce((acc, d) => acc * d, 1);
+  const profit = stake > 0 ? ((combined - 1) * stake) : 0;
+  const payout = stake + profit;
+  document.getElementById('pc-odds').textContent = toAmerican(combined);
+  document.getElementById('pc-win').textContent = stake > 0 ? '+$' + profit.toFixed(2) : '—';
+  document.getElementById('pc-payout').textContent = stake > 0 ? '$' + payout.toFixed(2) : '—';
+}
+
+function calcPnL(r,odds,stake){
+  if(r==='Pending')return null;
+  const o=parseInt(odds);if(isNaN(o))return null;
+  if(r==='Loss')return -Math.abs(stake);
+  return parseFloat((o>0?(o/100)*stake:(100/Math.abs(o))*stake).toFixed(2));
+}
+
+function saveBet(){
+  if (betMode === 'parlay') {
+    const stake = parseFloat(document.getElementById('p-stake').value)||0;
+    const result = document.getElementById('p-result').value;
+    const legs = parlayLegs.filter(l => l.odds !== '');
+    if (legs.length < 2) return alert('Add at least 2 legs with odds.');
+
+    const decimals = legs.map(l => toDecimal(l.odds)).filter(Boolean);
+    const combined = decimals.reduce((a,d) => a*d, 1);
+    const combinedAmerican = toAmerican(combined);
+    const pnl = result==='Pending' ? null : result==='Loss' ? -stake : parseFloat(((combined-1)*stake).toFixed(2));
+
+    const b = {
+      id: Date.now(), isParlay: true,
+      date: document.getElementById('p-date').value,
+      notes: document.getElementById('p-notes').value,
+      legs: parlayLegs.map(l => ({desc:l.desc, type:l.type, odds:l.odds})),
+      combinedOdds: combinedAmerican,
+      stake, result, pnl,
+      // for table display
+      batter: document.getElementById('p-notes').value || `${legs.length}-leg parlay`,
+      pitcher: '', type: 'Parlay', odds: combinedAmerican, ba: '—', park: '—', pf: '',
+    };
+    bets.unshift(b);
+  } else {
+    const b = {
+      id:Date.now(), isParlay: false,
+      date:document.getElementById('l-date').value,
+      batter:document.getElementById('l-batter').value,
+      pitcher:document.getElementById('l-pitcher').value,
+      park:document.getElementById('l-park').value,
+      pf:document.getElementById('l-factor').value,
+      ba:document.getElementById('l-ba').value,
+      type:document.getElementById('l-type').value,
+      odds:document.getElementById('l-odds').value,
+      stake:parseFloat(document.getElementById('l-stake').value)||0,
+      result:document.getElementById('l-result').value,
+      notes:document.getElementById('l-notes').value,
+    };
+    b.pnl=calcPnL(b.result,b.odds,b.stake);
+    bets.unshift(b);
+  }
+  localStorage.setItem('de_bets',JSON.stringify(bets));
+  updatePnL(); clearLog();
+  document.querySelectorAll('.vbtn').forEach((b,i)=>b.classList.toggle('on',i===2));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.getElementById('view-bets').classList.add('on');
+  renderBets();
+}
+
+function clearLog(){
+  ['l-date','l-batter','l-pitcher','l-park','l-factor','l-ba','l-odds','l-stake','l-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('l-type').value=''; document.getElementById('l-result').value='Pending';
+  ['p-date','p-stake','p-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('p-result').value='Pending';
+  parlayLegs=[]; renderLegs();
+}
+
+function delBet(id){bets=bets.filter(b=>b.id!==id);localStorage.setItem('de_bets',JSON.stringify(bets));updatePnL();renderBets();}
+
+function updResult(id,r){
+  const b=bets.find(x=>x.id===id);if(!b)return;
+  b.result=r;
+  if (b.isParlay) {
+    const dec = toDecimal(b.combinedOdds);
+    b.pnl = r==='Pending' ? null : r==='Loss' ? -b.stake : parseFloat(((dec-1)*b.stake).toFixed(2));
+  } else {
+    b.pnl=calcPnL(r,b.odds,b.stake);
+  }
+  localStorage.setItem('de_bets',JSON.stringify(bets));updatePnL();renderBets();
+}
+
+function updatePnL(){
+  const t=bets.reduce((s,b)=>s+(b.pnl||0),0);
+  const el=document.getElementById('total-pnl');
+  el.textContent=(t>=0?'+':'')+'$'+t.toFixed(2);
+  el.className='pnl-val '+(t>0?'pos':t<0?'neg':'neu');
+}
+
+function renderBets(){
+  const tf=document.getElementById('f-type').value;
+  const rf=document.getElementById('f-result').value;
+  const fb=bets.filter(b=>(!tf||b.type===tf)&&(!rf||b.result===rf));
+  const wins=fb.filter(b=>b.result==='Win').length;
+  const losses=fb.filter(b=>b.result==='Loss').length;
+  document.getElementById('s-total').textContent=fb.length;
+  document.getElementById('s-wins').textContent=wins;
+  document.getElementById('s-losses').textContent=losses;
+  const s=wins+losses;
+  document.getElementById('s-rate').textContent=s>0?Math.round(wins/s*100)+'%':'—';
+  const tb=document.getElementById('bets-body');
+  if(!fb.length){tb.innerHTML='<tr><td colspan="8"><div class="empty">No bets</div></td></tr>';return;}
+  tb.innerHTML=fb.map(b=>{
+    const ps=b.pnl!==null?(b.pnl>=0?'+$':'-$')+Math.abs(b.pnl).toFixed(2):'—';
+    const pc=b.pnl>0?'var(--accent-bright)':b.pnl<0?'var(--red)':'var(--muted)';
+    let matchupCell, typeCell;
+    if (b.isParlay) {
+      const legLines = (b.legs||[]).map(l=>`<div style="color:var(--muted);font-size:9px">• ${l.desc||'—'} <span style="color:var(--border)">${l.type?'['+l.type+']':''}</span> <span style="color:var(--gold)">${l.odds}</span></div>`).join('');
+      matchupCell = `<div style="font-family:var(--mono);font-size:11px;color:var(--accent-bright);font-weight:600">🎰 ${b.legs?b.legs.length+'-LEG PARLAY':''}</div>${b.notes?`<div style="font-size:10px;color:var(--muted)">${b.notes}</div>`:''}${legLines}`;
+      typeCell = `<span style="font-family:var(--mono);font-size:10px;background:rgba(46,111,212,.15);color:var(--accent-bright);padding:1px 6px;border-radius:2px;">PARLAY</span>`;
+    } else {
+      const baStyle=parseFloat(b.ba)>=.300?'color:var(--accent-bright);font-weight:600':'';
+      matchupCell = `<div>${b.batter||'—'}</div><div style="color:var(--muted);font-size:10px">vs ${b.pitcher||'—'}</div>${b.park?`<div style="font-size:9px;color:var(--muted)">${b.park}${b.pf?' · '+b.pf:''}</div>`:''}<div style="${baStyle};font-size:10px">${b.ba&&b.ba!=='—'?'BA '+b.ba:''}</div>`;
+      typeCell = `<span style="font-size:10px">${b.type||'—'}</span>`;
+    }
+    return `<tr>
+      <td style="white-space:nowrap">${b.date||'—'}</td>
+      <td>${matchupCell}</td>
+      <td>${typeCell}</td>
+      <td style="white-space:nowrap">${b.odds||b.combinedOdds||'—'}</td>
+      <td>$${b.stake.toFixed(0)}</td>
+      <td style="color:${pc};font-weight:600;white-space:nowrap">${ps}</td>
+      <td><select class="res-sel" onchange="updResult(${b.id},this.value)">
+        <option ${b.result==='Pending'?'selected':''}>Pending</option>
+        <option ${b.result==='Win'?'selected':''}>Win</option>
+        <option ${b.result==='Loss'?'selected':''}>Loss</option>
+      </select></td>
+      <td><button class="btn-x" onclick="delBet(${b.id})">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderParks(){
+  document.getElementById('park-grid').innerHTML=[...PARKS].sort((a,b)=>b.f-a.f).map(p=>{
+    const c=p.f>=115?'var(--accent-bright)':p.f>=105?'var(--gold)':p.f>=100?'var(--blue)':'var(--red)';
+    const pct=Math.max(0,Math.min(100,(p.f-80)/60*100));
+    return `<div class="park-card">
+      <div class="park-top"><div><div class="park-name">${p.name}</div><div class="park-team">${p.team}</div></div><div class="park-num" style="color:${c}">${p.f}</div></div>
+      <div class="park-bar-bg"><div class="park-bar-fill" style="width:${pct}%;background:${c}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('l-date').value=new Date().toISOString().split('T')[0];
+document.getElementById('p-date').value=new Date().toISOString().split('T')[0];
+updatePnL();renderFlags();renderParks();
+</script>
+</body>
+</html>
